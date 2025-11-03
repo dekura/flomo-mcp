@@ -2,19 +2,26 @@
 
 ## 🚀 5 分钟快速上手
 
+### 前置要求
+
+确保已安装 [uv](https://github.com/astral-sh/uv)：
+
+```bash
+# macOS/Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
 ### 第一步：安装依赖
 
 ```bash
-# 创建虚拟环境
-python -m venv venv
+# 使用 uv 同步依赖（自动创建虚拟环境）
+uv sync
 
-# 激活虚拟环境
-source venv/bin/activate  # Mac/Linux
-# 或
-venv\Scripts\activate  # Windows
-
-# 安装依赖
-pip install -e .
+# 如果需要开发工具
+uv sync --extra dev
 ```
 
 ### 第二步：配置 API
@@ -30,8 +37,11 @@ cp .env.example .env
 ### 第三步：测试运行
 
 ```bash
-# 直接运行服务器
-python run.py
+# 使用 uv 运行服务器
+uv run flomo-mcp
+
+# 或者
+uv run python run.py
 ```
 
 ### 第四步：在 Claude Desktop 中使用
@@ -46,9 +56,13 @@ python run.py
 {
   "mcpServers": {
     "flomo": {
-      "command": "python",
-      "args": ["-m", "src.server"],
-      "cwd": "/绝对路径/到/flomo-mcp",
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/绝对路径/到/flomo-mcp",
+        "run",
+        "flomo-mcp"
+      ],
       "env": {
         "FLOMO_API_KEY": "你的API密钥"
       }
@@ -112,10 +126,11 @@ A:
 ### Q: 服务器启动失败怎么办？
 
 A: 检查以下几点：
-1. 确认已安装所有依赖：`pip install -e .`
-2. 确认 `.env` 文件存在且配置正确
-3. 确认 API Key 有效
-4. 查看错误日志获取详细信息
+1. 确认已安装 uv：`uv --version`
+2. 确认已同步依赖：`uv sync`
+3. 确认 `.env` 文件存在且配置正确
+4. 确认 API Key 有效
+5. 查看错误日志获取详细信息
 
 ### Q: Claude Desktop 无法连接？
 
@@ -127,10 +142,11 @@ A:
 
 ### Q: 如何调试？
 
-A: 
-1. 直接运行 `python run.py` 查看输出
+A:
+1. 直接运行 `uv run python run.py` 查看输出
 2. 在代码中添加 print 语句
-3. 使用 Python 调试器：`python -m pdb run.py`
+3. 使用 Python 调试器：`uv run python -m pdb run.py`
+4. 查看 uv 日志：`uv run --verbose flomo-mcp`
 
 ## 📚 下一步
 

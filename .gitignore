@@ -24,12 +24,19 @@ wheels/
 venv/
 env/
 ENV/
+.venv/
+
+# uv
+uv.lock
+.uv/
 
 # Environment variables
 .env
 
 # IDE
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 *.swp
 *.swo

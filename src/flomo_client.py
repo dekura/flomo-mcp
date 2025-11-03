@@ -38,12 +38,13 @@ class FlomoClient:
             raise ValueError("API key is required")
         
         self.client = httpx.AsyncClient(
-            base_url=self.api_url,
+            base_url=self.api_url + "/" + self.api_key,
             timeout=self.timeout,
             headers={
-                "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
-            }
+            },
+            # 禁用代理（如果遇到 SOCKS 代理问题）
+            # proxies=None
         )
     
     async def __aenter__(self):
@@ -87,129 +88,7 @@ class FlomoClient:
         if source:
             payload["source"] = source
         
-        response = await self.client.post("/memo/", json=payload)
+        response = await self.client.post("", json=payload)
         response.raise_for_status()
         return response.json()
-    
-    async def get_memos(
-        self,
-        limit: int = 10,
-        offset: int = 0,
-        tag: Optional[str] = None
-    ) -> List[Dict[str, Any]]:
-        """
-        获取笔记列表
-        
-        Args:
-            limit: 返回数量限制
-            offset: 偏移量
-            tag: 按标签筛选
-            
-        Returns:
-            笔记列表
-        """
-        params = {
-            "limit": limit,
-            "offset": offset,
-        }
-        
-        if tag:
-            params["tag"] = tag
-        
-        response = await self.client.get("/memo/", params=params)
-        response.raise_for_status()
-        return response.json()
-    
-    async def get_memo(self, slug: str) -> Dict[str, Any]:
-        """
-        获取单个笔记
-        
-        Args:
-            slug: 笔记的唯一标识
-            
-        Returns:
-            笔记详情
-        """
-        response = await self.client.get(f"/memo/{slug}")
-        response.raise_for_status()
-        return response.json()
-    
-    async def update_memo(
-        self,
-        slug: str,
-        content: str,
-        tags: Optional[List[str]] = None
-    ) -> Dict[str, Any]:
-        """
-        更新笔记
-        
-        Args:
-            slug: 笔记的唯一标识
-            content: 新的笔记内容
-            tags: 新的标签列表
-            
-        Returns:
-            更新后的笔记信息
-        """
-        payload = {
-            "content": content,
-        }
-        
-        if tags:
-            tag_str = " ".join([f"#{tag}" for tag in tags])
-            payload["content"] = f"{content} {tag_str}"
-        
-        response = await self.client.put(f"/memo/{slug}", json=payload)
-        response.raise_for_status()
-        return response.json()
-    
-    async def delete_memo(self, slug: str) -> Dict[str, Any]:
-        """
-        删除笔记
-        
-        Args:
-            slug: 笔记的唯一标识
-            
-        Returns:
-            删除结果
-        """
-        response = await self.client.delete(f"/memo/{slug}")
-        response.raise_for_status()
-        return response.json()
-    
-    async def search_memos(
-        self,
-        query: str,
-        limit: int = 10
-    ) -> List[Dict[str, Any]]:
-        """
-        搜索笔记
-        
-        Args:
-            query: 搜索关键词
-            limit: 返回数量限制
-            
-        Returns:
-            匹配的笔记列表
-        """
-        params = {
-            "q": query,
-            "limit": limit,
-        }
-        
-        response = await self.client.get("/memo/search", params=params)
-        response.raise_for_status()
-        return response.json()
-    
-    async def get_tags(self) -> List[str]:
-        """
-        获取所有标签
-        
-        Returns:
-            标签列表
-        """
-        response = await self.client.get("/tag/")
-        response.raise_for_status()
-        data = response.json()
-        return [tag["name"] for tag in data] if isinstance(data, list) else []
 
