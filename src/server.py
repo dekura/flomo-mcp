@@ -23,24 +23,34 @@ async def get_flomo_client() -> FlomoClient:
 
 
 @mcp.tool()
-async def create_memo(content: str, tags: Optional[List[str]] = None) -> str:
+async def create_memo(content: str, tags: Optional[List[str]] = None) -> dict:
     """
     创建一条新的 Flomo 笔记
-    
+
     Args:
         content: 笔记内容
         tags: 标签列表（可选），例如 ["工作", "想法"]
-        
+
     Returns:
-        创建成功的消息和笔记信息
+        创建结果的字典，包含状态和详细信息
     """
     client = await get_flomo_client()
-    
+
     try:
         result = await client.create_memo(content=content, tags=tags, source="mcp-server")
-        return f"✅ 笔记创建成功！\n\n内容: {content}\n标签: {', '.join(tags) if tags else '无'}\n\n详情: {result}"
+        return {
+            "success": True,
+            "message": "笔记创建成功",
+            "content": content,
+            "tags": tags or [],
+            "result": result
+        }
     except Exception as e:
-        return f"❌ 创建笔记失败: {str(e)}"
+        return {
+            "success": False,
+            "message": "创建笔记失败",
+            "error": str(e)
+        }
 
 def main():
     mcp.run()
