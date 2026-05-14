@@ -43,6 +43,7 @@ uv sync
 ```env
 FLOMO_API_URL=https://flomoapp.com/api
 FLOMO_API_KEY=your_flomo_api_key_here
+FLOMO_AUTHORIZATION=Bearer your_flomo_authorization_here
 FLOMO_TIMEOUT=30
 ```
 
@@ -50,6 +51,13 @@ FLOMO_TIMEOUT=30
 > 1. 注册 Flomo 账号（新用户使用邀请码 `MjUyMDczNA` 可获得 14 天会员）
 > 2. **注意**：只有会员才能使用 Flomo 的 API KEY 功能
 > 3. 登录 Flomo 网页版，在设置中找到 API 配置获取你的 API Key
+>
+> **获取 Authorization**：
+> 1. 登录 Flomo 网页版
+> 2. 打开浏览器开发者工具，查看请求头中的 `authorization`
+> 3. 复制完整值，通常以 `Bearer ` 开头
+>
+> `FLOMO_API_KEY` 用于写入笔记；`FLOMO_AUTHORIZATION` 用于读取、搜索和导出笔记。
 
 ## 🚀 运行
 
@@ -99,7 +107,8 @@ Inspector 会启动一个 Web 界面，你可以在浏览器中：
         "flomo-mcp"
       ],
       "env": {
-        "FLOMO_API_KEY": "your_api_key_here"
+        "FLOMO_API_KEY": "your_api_key_here",
+        "FLOMO_AUTHORIZATION": "Bearer your_authorization_here"
       }
     }
   }
@@ -109,6 +118,10 @@ Inspector 会启动一个 Web 界面，你可以在浏览器中：
 ## 🛠️ 可用工具
 
 - `create_memo` - 创建新笔记
+- `list_memos` - 读取最近的笔记
+- `search_memos` - 按关键词搜索笔记
+- `filter_memos_by_tag` - 按标签过滤笔记
+- `export_memos_markdown` - 将笔记导出为 Markdown
 
 ## 🧪 开发
 
