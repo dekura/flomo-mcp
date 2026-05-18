@@ -22,6 +22,10 @@ class FlomoConfig(BaseModel):
         default_factory=lambda: os.getenv("FLOMO_AUTHORIZATION", ""),
         description="Flomo Web 端 authorization token，用于读取笔记",
     )
+    content_type: str = Field(
+        default_factory=lambda: os.getenv("FLOMO_CONTENT_TYPE", ""),
+        description="Flomo 写入内容类型，例如 markdown",
+    )
     timeout: int = Field(
         default_factory=lambda: int(os.getenv("FLOMO_TIMEOUT", "30")),
         description="API 请求超时时间（秒）",

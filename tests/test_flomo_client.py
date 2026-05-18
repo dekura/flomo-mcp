@@ -38,6 +38,20 @@ async def test_create_memo(mock_httpx_client):
 
 
 @pytest.mark.asyncio
+async def test_create_memo_includes_content_type(mock_httpx_client):
+    """测试创建 Markdown 笔记时带上 content_type"""
+    mock_response = MagicMock()
+    mock_response.json.return_value = {"slug": "test-123", "content": "测试笔记"}
+    mock_httpx_client.post = AsyncMock(return_value=mock_response)
+
+    client = FlomoClient(api_key="test_key", content_type="markdown")
+    await client.create_memo(content="**测试笔记**")
+
+    _, kwargs = mock_httpx_client.post.call_args
+    assert kwargs["json"]["content_type"] == "markdown"
+
+
+@pytest.mark.asyncio
 async def test_list_memos_sends_signed_read_request(mock_httpx_client):
     """测试读取笔记时带上签名参数和 authorization header"""
     mock_response = MagicMock()

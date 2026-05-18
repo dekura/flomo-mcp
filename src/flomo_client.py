@@ -54,6 +54,7 @@ class FlomoClient:
         api_key: Optional[str] = None,
         api_url: Optional[str] = None,
         authorization: Optional[str] = None,
+        content_type: Optional[str] = None,
     ):
         """
         初始化 Flomo 客户端
@@ -62,10 +63,12 @@ class FlomoClient:
             api_key: Flomo API 密钥，如果不提供则从配置中读取
             api_url: Flomo API URL，如果不提供则从配置中读取
             authorization: Flomo Web authorization token，用于读取笔记
+            content_type: 写入内容类型，例如 markdown
         """
         self.api_key = config.api_key if api_key is None else api_key
         self.api_url = api_url or config.api_url
         self.authorization = config.authorization if authorization is None else authorization
+        self.content_type = config.content_type if content_type is None else content_type
         self.timeout = config.timeout
 
         self.client = httpx.AsyncClient(
@@ -120,6 +123,8 @@ class FlomoClient:
 
         if source:
             payload["source"] = source
+        if self.content_type:
+            payload["content_type"] = self.content_type
 
         response = await self.client.post("", json=payload)
         response.raise_for_status()
