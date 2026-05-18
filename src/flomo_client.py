@@ -245,13 +245,14 @@ class FlomoClient:
             if not pagination["latest_slug"] or not pagination["latest_updated_at"]:
                 break
 
-        raw_memos = sorted(
-            raw_memos[:max_scan],
+        active_memos = [memo for memo in raw_memos[:max_scan] if not memo.get("deleted_at")]
+        active_memos = sorted(
+            active_memos,
             key=lambda memo: self._datetime_for_sort(memo.get("created_at")),
             reverse=True,
         )
         return [
-            self._normalize_memo(memo, index + 1) for index, memo in enumerate(raw_memos[:limit])
+            self._normalize_memo(memo, index + 1) for index, memo in enumerate(active_memos[:limit])
         ]
 
     async def search_memos(

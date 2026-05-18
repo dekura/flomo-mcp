@@ -85,6 +85,39 @@ async def test_list_memos_sends_signed_read_request(mock_httpx_client):
 
 
 @pytest.mark.asyncio
+async def test_list_memos_skips_deleted_memos(mock_httpx_client):
+    """测试读取笔记时跳过 Flomo 删除后保留在 updated feed 中的 tombstone"""
+    mock_response = MagicMock()
+    mock_response.json.return_value = {
+        "code": 0,
+        "data": [
+            {
+                "slug": "deleted-memo",
+                "content": "<p>已删除内容</p>",
+                "tags": [],
+                "created_at": "2026-05-18 22:50:14",
+                "updated_at": "2026-05-18 22:57:06",
+                "deleted_at": "2026-05-18 22:57:06",
+            },
+            {
+                "slug": "active-memo",
+                "content": "<p>保留内容</p>",
+                "tags": [],
+                "created_at": "2026-05-18 22:56:59",
+                "updated_at": "2026-05-18 22:56:59",
+                "deleted_at": None,
+            },
+        ],
+    }
+    mock_httpx_client.get = AsyncMock(return_value=mock_response)
+
+    client = FlomoClient(api_key="", authorization="Bearer token")
+    result = await client.list_memos(limit=10)
+
+    assert [memo["slug"] for memo in result] == ["active-memo"]
+
+
+@pytest.mark.asyncio
 async def test_list_memos_requires_authorization(mock_httpx_client):
     """测试读取笔记需要 FLOMO_AUTHORIZATION"""
     client = FlomoClient(api_key="", authorization="")

@@ -1,12 +1,13 @@
 # Flomo MCP Server
 
-基于 Python + fastMCP 实现的 Flomo 笔记 MCP Server，让 AI 助手能够直接操作你的 Flomo 笔记。
+基于 Python + fastMCP 实现的 Flomo 笔记 MCP Server，让 AI 助手能够写入、读取、搜索和导出你的 Flomo 笔记。
 
 ## ✨ 功能特性
 
-- 📝 创建笔记、查询笔记、搜索笔记
-- ✏️ 更新笔记、删除笔记
-- 🏷️ 标签管理
+- 📝 通过 Flomo incoming webhook 创建笔记
+- 🔎 读取最近笔记、按关键词搜索、按标签过滤
+- 📤 将笔记导出为 Markdown
+- 🧹 读取时过滤 Flomo updated feed 中的已删除 memo
 
 ## 📦 安装
 
@@ -38,26 +39,30 @@ uv sync
 
 ## ⚙️ 配置
 
-创建 `.env` 文件并配置 Flomo API：
+创建 `.env` 文件并配置 Flomo 写入 webhook 与 Web 端读取授权：
 
 ```env
-FLOMO_API_URL=https://flomoapp.com/api
-FLOMO_API_KEY=your_flomo_api_key_here
+FLOMO_API_URL=https://flomoapp.com/iwh/your_user_id
+FLOMO_API_KEY=your_incoming_webhook_token_here
+FLOMO_CONTENT_TYPE=markdown
 FLOMO_AUTHORIZATION=Bearer your_flomo_authorization_here
 FLOMO_TIMEOUT=30
 ```
 
-> **获取 API Key**：
+> **获取写入 webhook**：
 > 1. 注册 Flomo 账号（新用户使用邀请码 `MjUyMDczNA` 可获得 14 天会员）
-> 2. **注意**：只有会员才能使用 Flomo 的 API KEY 功能
-> 3. 登录 Flomo 网页版，在设置中找到 API 配置获取你的 API Key
+> 2. **注意**：只有会员才能使用 Flomo API / incoming webhook 功能
+> 3. 登录 Flomo 网页版，在设置中找到 API 配置，复制 incoming webhook URL
+> 4. 将完整 URL `https://flomoapp.com/iwh/<user_id>/<token>/` 拆成：
+>    - `FLOMO_API_URL=https://flomoapp.com/iwh/<user_id>`
+>    - `FLOMO_API_KEY=<token>`
 >
 > **获取 Authorization**：
 > 1. 登录 Flomo 网页版
 > 2. 打开浏览器开发者工具，查看请求头中的 `authorization`
 > 3. 复制完整值，通常以 `Bearer ` 开头
 >
-> `FLOMO_API_KEY` 用于写入笔记；`FLOMO_AUTHORIZATION` 用于读取、搜索和导出笔记。
+> `FLOMO_API_URL` / `FLOMO_API_KEY` 用于写入笔记；`FLOMO_CONTENT_TYPE=markdown` 会让写入接口按 Markdown 处理内容；`FLOMO_AUTHORIZATION` 用于读取、搜索和导出笔记。
 
 ## 🚀 运行
 
@@ -107,7 +112,9 @@ Inspector 会启动一个 Web 界面，你可以在浏览器中：
         "flomo-mcp"
       ],
       "env": {
-        "FLOMO_API_KEY": "your_api_key_here",
+        "FLOMO_API_URL": "https://flomoapp.com/iwh/your_user_id",
+        "FLOMO_API_KEY": "your_incoming_webhook_token_here",
+        "FLOMO_CONTENT_TYPE": "markdown",
         "FLOMO_AUTHORIZATION": "Bearer your_authorization_here"
       }
     }
@@ -122,6 +129,8 @@ Inspector 会启动一个 Web 界面，你可以在浏览器中：
 - `search_memos` - 按关键词搜索笔记
 - `filter_memos_by_tag` - 按标签过滤笔记
 - `export_memos_markdown` - 将笔记导出为 Markdown
+
+读取类工具会自动跳过 Flomo 已删除的 memo。Flomo 的 updated feed 可能仍返回删除记录，本服务会在 `list_memos`、`search_memos`、`filter_memos_by_tag` 和 `export_memos_markdown` 之前过滤这些 tombstone。
 
 ## 🧪 开发
 
